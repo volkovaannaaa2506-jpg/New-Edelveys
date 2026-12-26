@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18232b">
+<title>Эдельвейс — интерактивная новелла</title>
+<style>
+:root{--ink:#f4f1ea;--muted:#b9c0c1;--glass:rgba(13,22,27,.78);--line:rgba(255,255,255,.13);--gold:#d8b982;--player:#344f5b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101a20;color:var(--ink)}
+body{min-height:100dvh;overflow:hidden}
+.scene{position:fixed;inset:0;z-index:-2;background:
+linear-gradient(180deg,rgba(7,14,19,.24),rgba(7,14,19,.8)),
+radial-gradient(ellipse at 50% 24%,rgba(224,232,226,.2),transparent 35%),
+linear-gradient(160deg,#6d8290 0%,#354c5a 34%,#1b3038 55%,#101a20 100%)}
+.scene:before{content:"";position:absolute;inset:0;background:
+linear-gradient(135deg,transparent 0 45%,rgba(12,24,30,.28) 45% 48%,transparent 48%),
+linear-gradient(155deg,transparent 0 36%,rgba(10,20,25,.5) 36% 41%,transparent 41%),
+linear-gradient(180deg,transparent 0 58%,rgba(9,18,22,.8) 58%),
+repeating-linear-gradient(90deg,transparent 0 9%,rgba(255,255,255,.025) 9.2% 9.4%,transparent 9.6% 18%)}
+.scene:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,transparent 0 30%,rgba(0,0,0,.3) 100%)}
+.app{height:100dvh;max-width:900px;margin:auto;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(9,17,22,.25),rgba(9,17,22,.18))}
+.top{padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;display:flex;align-items:center;gap:10px;background:rgba(9,17,22,.68);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{min-width:0;flex:1}.brand strong{display:block;letter-spacing:.12em;font-size:13px}.brand small{color:var(--muted);font-size:11px;letter-spacing:.08em}
+.daybox{font-size:12px;color:#f3e4c7;white-space:nowrap;border:1px solid rgba(216,185,130,.4);padding:8px 10px;border-radius:12px;background:rgba(216,185,130,.08)}
+.hunger{font-size:12px;white-space:nowrap;color:#f0d7bd;border:1px solid rgba(231,177,139,.28);padding:8px 10px;border-radius:12px;background:rgba(137,65,48,.2)}
+.menuBtn{border:1px solid var(--line);background:rgba(255,255,255,.08);color:white;border-radius:12px;width:38px;height:38px;font-size:20px}
+.sceneLabel{padding:10px 16px 0;text-align:center;color:#e4e0d8;font-size:11px;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+.messages{flex:1;overflow:auto;padding:18px 14px 18px;scroll-behavior:smooth}
+.intro{text-align:center;margin:6px auto 22px;max-width:580px;padding:17px 18px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(10,19,24,.55);backdrop-filter:blur(12px)}
+.intro .eyebrow{font-size:10px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.intro h1{font-family:Georgia,serif;font-weight:400;letter-spacing:.08em;margin:8px 0;font-size:27px}
+.intro p{color:#d3d8d6;font-family:Georgia,serif;line-height:1.55;margin:0;font-size:14px}
+.msg{display:flex;align-items:flex-start;gap:10px;margin:0 auto 17px;max-width:680px;animation:appear .25s ease}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.avatar{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;font-family:Georgia,serif;font-size:16px;color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 5px 15px #0005;background:linear-gradient(145deg,#6c7d7d,#293c43);overflow:hidden}
+.avatar.empty{background:rgba(226,221,207,.13);border-style:dashed;color:#d7c8a8}
+.content{min-width:0;max-width:calc(100% - 52px);padding-top:1px}
+.name{font-size:12px;font-weight:650;letter-spacing:.03em;color:#e7d2ad;margin:0 0 5px 2px}
+.bubble{padding:12px 14px;border-radius:4px 16px 16px 16px;background:rgba(14,24,29,.84);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px #0002;line-height:1.55;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.player{justify-content:flex-end}.msg.player .avatar{order:2;background:linear-gradient(145deg,#9c8060,#574735)}.msg.player .content{order:1}.msg.player .name{text-align:right;color:#e9d4b5}.msg.player .bubble{background:rgba(48,77,87,.93);border-radius:16px 4px 16px 16px}
+.msg.narration .avatar{border-radius:50%}.msg.narration .name{color:#c9c9bd;font-family:Georgia,serif;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+.msg.narration .bubble{background:rgba(28,35,37,.72);border:1px solid rgba(216,185,130,.18);font-family:Georgia,serif;color:#e2e0d8}
+.msg.system{justify-content:center}.msg.system .content{max-width:90%}.msg.system .avatar{display:none}.msg.system .name{text-align:center;color:#c5b18d}.msg.system .bubble{text-align:center;background:rgba(8,15,19,.55);border-radius:14px;color:#d5d5ce;font-size:12px}
+.composer{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);background:rgba(8,15,19,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.composerInner{display:flex;align-items:flex-end;gap:8px;max-width:760px;margin:auto}
+textarea{resize:none;flex:1;min-height:46px;max-height:120px;border:1px solid rgba(255,255,255,.16);outline:none;border-radius:17px;background:rgba(255,255,255,.08);color:white;padding:13px 15px;font:14px inherit;line-height:1.4}
+textarea::placeholder{color:#aeb8b9}
+.send{width:46px;height:46px;border:0;border-radius:16px;background:#c8a875;color:#182127;font-size:19px;font-weight:700}
+.hint{text-align:center;color:#9ca9a9;font-size:10px;margin-top:7px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:5;align-items:flex-start;justify-content:flex-end}
+.overlay.open{display:flex}
+.drawer{width:min(340px,88vw);height:100%;background:#17242b;border-left:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:-20px 0 50px #0006;overflow:auto}
+.drawer h2{font:22px Georgia,serif;margin:5px 0 4px}.drawer p{color:var(--muted);font-size:12px;line-height:1.45}
+.action{width:100%;text-align:left;padding:13px 12px;margin:7px 0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#f4f1ea;font-size:13px}
+.action.primary{background:rgba(200,168,117,.16);border-color:rgba(200,168,117,.45)}
+.action.danger{color:#efb4a9;border-color:rgba(239,180,169,.3)}
+.branchList{margin:12px 0}.branch{padding:11px;border:1px solid var(--line);border-radius:11px;margin:7px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.branch.active{border-color:var(--gold);background:rgba(200,168,117,.1)}
+.branch button{background:transparent;color:#f4f1ea;border:0;font-size:12px}
+.modal{position:fixed;inset:0;background:#0009;z-index:8;display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}
+.dialog{width:min(390px,100%);background:#1a2930;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0008}
+.dialog h3{font:22px Georgia,serif;margin:0 0 8px}.dialog p{font-size:13px;color:#c0c9c8;line-height:1.5}
+.dialog input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a20;color:white;margin:8px 0 14px}
+.dialogActions{display:flex;gap:8px}.dialogActions button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:#2b424b;color:white}.dialogActions .ok{background:#c8a875;color:#172127;border:0}
+@media(min-width:700px){.messages{padding-left:28px;padding-right:28px}.top{padding-left:24px;padding-right:24px}.bubble{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="scene"></div>
+<div class="app">
+<header class="top">
+ <button class="menuBtn" id="menuOpen" aria-label="Меню">☰</button>
+ <div class="brand"><strong>Э Д Е Л Ь В Е Й С</strong><small>НОВОГОДНЯЯ ИСТОРИЯ</small></div>
+ <div class="daybox" id="day">ДЕНЬ 1</div>
+ <div class="hunger" id="hunger">Голод · 0</div>
+</header>
+<div class="sceneLabel" id="location">Горный отель · холл</div>
+<main class="messages" id="messages">
+ <section class="intro" id="intro">
+  <div class="eyebrow">интерактивная новелла</div><h1>Эдельвейс</h1>
+  <p>Снег мягко ложился на крыши горного отеля. Впереди были каникулы, долгожданный отдых и три спокойных дня, о которых никто не думал как о последних беззаботных днях.</p>
+ </section>
+</main>
+<footer class="composer">
+ <div class="composerInner">
+  <textarea id="entry" rows="1" placeholder="Напишите сообщение…" aria-label="Ваше сообщение"></textarea>
+  <button class="send" id="send" aria-label="Отправить">➤</button>
+ </div>
+ <div class="hint">Ваши сообщения появляются в истории сразу · прогресс сохраняется на этом устройстве</div>
+</footer>
+</div>
+<div class="overlay" id="overlay">
+ <aside class="drawer">
+  <button class="action" id="menuClose">← Закрыть меню</button>
+  <h2>Ваши истории</h2><p>Каждая ветка хранится отдельно. Можно вернуться к любой из них.</p>
+  <button class="action primary" id="newBranch">＋ Новая ветка с нуля</button>
+  <div class="branchList" id="branchList"></div>
+  <button class="action danger" id="deleteBranch">Удалить текущую ветку</button>
+  <button class="action danger" id="deleteAll">Удалить весь прогресс</button>
+  <p>Демо-версия: история сохраняется в памяти браузера этого устройства. Для синхронизации между устройствами позже подключим серверное хранилище.</p>
+ </aside>
+</div>
+<div class="modal" id="modal">
+ <div class="dialog"><h3 id="modalTitle">Новая ветка</h3><p id="modalText">Как зовут главную героиню?</p><input id="heroName" placeholder="Имя героини" maxlength="32"><div class="dialogActions"><button id="cancelModal">Отмена</button><button class="ok" id="confirmModal">Начать</button></div></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const KEY='edelweiss_demo_branches_v1';
+let data=load(), active=data.active;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.branches?.length)return x}catch(e){};let id='b'+Date.now();return {active:id,branches:[{id,name:'Первая история',hero:'',day:1,hunger:0,location:'Горный отель · холл',messages:[{type:'narration',name:'Пролог',text:'Вы с Марком приехали в «Эдельвейс» на новогодние каникулы. В холле пахнет хвоей, кофе и растопленным снегом. За стойкой регистрации администратор проверяет бронирования.'}]}]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function current(){return data.branches.find(b=>b.id===active)||data.branches[0]}
+function avatarFor(name){const map={'Марк':'М','Михаил':'Ми','Ника':'Н','Стэйси':'С','Алекс':'А','Нейтон':'Не','Теодор':'Т','Артур':'Ар','Анна':'Ан','Клара':'К','Эфи':'Э','Элина':'Эл','Натали':'На','Мишель':'Ми','Элионора':'Эо'};return map[name]||name.slice(0,1).toUpperCase()}
+function render(){
+ const b=current();$('day').textContent='ДЕНЬ '+b.day;$('hunger').textContent='Голод · '+b.hunger;$('location').textContent=b.location||'Горный отель';
+ const host=$('messages');host.innerHTML='';
+ const intro=document.createElement('section');intro.className='intro';intro.innerHTML='<div class="eyebrow">интерактивная новелла</div><h1>Эдельвейс</h1><p>Снег мягко ложился на крыши горного отеля. Впереди были каникулы, долгожданный отдых и три спокойных дня, о которых никто не думал как о последних беззаботных днях.</p>';host.append(intro);
+ b.messages.forEach(m=>host.append(makeMessage(m)));host.scrollTop=host.scrollHeight;
+}
+function makeMessage(m){
+ const el=document.createElement('div');el.className='msg '+(m.type==='player'?'player':m.type==='narration'?'narration':m.type==='system'?'system':'');
+ const av=document.createElement('div');av.className='avatar'+(m.type==='narration'?' empty':'');av.textContent=m.type==='narration'?'·':m.type==='player'?'Вы':avatarFor(m.name||'');
+ const c=document.createElement('div');c.className='content';
+ const n=document.createElement('div');n.className='name';n.textContent=m.type==='player'?'Вы':m.name||'';
+ const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.text;
+ c.append(n,bubble);el.append(av,c);return el;
+}
+function add(m){let b=current();b.messages.push(m);save();render()}
+function demoReply(text){
+ const t=text.toLowerCase();
+ if(/ужин|поесть|ресторан|еда|кушать/.test(t)){current().location='Ресторан · первый этаж';return [{type:'narration',name:'Повествование',text:'Вы направляетесь к ресторану. Из-за приоткрытых дверей доносится негромкий гул голосов и звон посуды. Марк идёт рядом, придерживая дверь.'},{type:'character',name:'Марк',text:'Наконец-то. Я весь день мечтал о нормальном ужине. Давай найдём свободный столик.'}]}
+ if(/лыж|кат|склон/.test(t)){return [{type:'character',name:'Марк',text:'Я тоже жду не дождусь. Завтра посмотрим, какая будет погода, и возьмём снаряжение напрокат.'}]}
+ if(/номер|засел|комнат/.test(t)){current().location='Жилой этаж · коридор';return [{type:'narration',name:'Повествование',text:'После регистрации сотрудник отеля поднимает ваши чемоданы. На жилом этаже тихо; из окон коридора видны заснеженные ели.'},{type:'character',name:'Марк',text:'Давай оставим вещи и немного отдохнём. Встретимся внизу через полчаса?' }]}
+ return [{type:'character',name:'Марк',text:'Марк поворачивается к тебе, внимательно выслушав. «Хорошо. Давай так и сделаем».'}]}
+function send(){
+ const field=$('entry'),text=field.value.trim();if(!text)return;
+ add({type:'player',name:current().hero||'Героиня',text});field.value='';field.style.height='auto';
+ // Prototype responses are deliberately marked as sample logic, not a live AI connection.
+ demoReply(text).forEach(m=>add(m));
+}
+$('send').onclick=send;$('entry').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('entry').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'});
+$('menuOpen').onclick=()=>{$('overlay').classList.add('open');renderBranches()};$('menuClose').onclick=()=>$('overlay').classList.remove('open');
+function renderBranches(){const list=$('branchList');list.innerHTML='';data.branches.forEach(b=>{const row=document.createElement('div');row.className='branch'+(b.id===active?' active':'');const label=document.createElement('span');label.textContent=(b.name||'История')+(b.hero?' · '+b.hero:'');const btn=document.createElement('button');btn.textContent=b.id===active?'Открыта':'Открыть';btn.onclick=()=>{active=b.id;data.active=active;save();$('overlay').classList.remove('open');render()};row.append(label,btn);list.append(row)})}
+let modalMode='new';
+function openModal(mode){modalMode=mode;$('modalTitle').textContent=mode==='new'?'Новая ветка':'Имя героини';$('modalText').textContent='Как зовут главную героиню?';$('heroName').value='';$('modal').classList.add('open');setTimeout(()=>$('heroName').focus(),50)}
+$('newBranch').onclick=()=>openModal('new');$('cancelModal').onclick=()=>$('modal').classList.remove('open');
+$('confirmModal').onclick=()=>{const name=$('heroName').value.trim();if(!name){$('heroName').focus();return}if(modalMode==='initial'){const b=current();b.hero=name;b.name='Первая история';b.messages=[{type:'narration',name:'Пролог',text:`${name} вместе с Марком приезжает в «Эдельвейс» на новогодние каникулы. В холле тепло, пахнет хвоей и свежим кофе. Пока ничто не предвещает беды.`}];save();$('modal').classList.remove('open');render();return}const id='b'+Date.now();const b={id,name:'Ветка '+(data.branches.length+1),hero:name,day:1,hunger:0,location:'Горный отель · холл',messages:[{type:'narration',name:'Пролог',text:`${name} вместе с Марком приезжает в «Эдельвейс» на новогодние каникулы. В холле тепло, пахнет хвоей и свежим кофе. Пока ничто не предвещает беды.`}]};data.branches.push(b);active=id;data.active=active;save();$('modal').classList.remove('open');$('overlay').classList.remove('open');render()};
+$('deleteBranch').onclick=()=>{if(!confirm('Удалить текущую ветку без возможности восстановления?'))return;data.branches=data.branches.filter(b=>b.id!==active);if(!data.branches.length){const id='b'+Date.now();data.branches=[{id,name:'Новая история',hero:'',day:1,hunger:0,location:'Горный отель · холл',messages:[]}]}active=data.branches[0].id;data.active=active;save();renderBranches();render()};
+$('deleteAll').onclick=()=>{if(!confirm('Удалить все сохранённые ветки и весь прогресс?'))return;localStorage.removeItem(KEY);data=load();active=data.active;save();renderBranches();render()};
+save();render();if(!current().hero){openModal('initial')}
+})();
+</script>
+</body></html>
